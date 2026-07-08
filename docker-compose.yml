@@ -1,0 +1,39 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./data/techkraft.db
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-dev-secret-change-me}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
+      - SEED_ADMIN_EMAIL=${SEED_ADMIN_EMAIL:-admin@techkraft.com}
+      - SEED_ADMIN_PASSWORD=${SEED_ADMIN_PASSWORD:-AdminPass123}
+      - SEED_ADMIN_NAME=${SEED_ADMIN_NAME:-Admin User}
+      - SEED_REVIEWER_EMAIL=${SEED_REVIEWER_EMAIL:-reviewer@techkraft.com}
+      - SEED_REVIEWER_PASSWORD=${SEED_REVIEWER_PASSWORD:-ReviewerPass123}
+      - SEED_REVIEWER_NAME=${SEED_REVIEWER_NAME:-Sample Reviewer}
+    volumes:
+      - backend_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8000}
+      - VITE_SEED_ADMIN_EMAIL=${SEED_ADMIN_EMAIL:-admin@techkraft.com}
+      - VITE_SEED_ADMIN_PASSWORD=${SEED_ADMIN_PASSWORD:-AdminPass123}
+      - VITE_SEED_REVIEWER_EMAIL=${SEED_REVIEWER_EMAIL:-reviewer@techkraft.com}
+      - VITE_SEED_REVIEWER_PASSWORD=${SEED_REVIEWER_PASSWORD:-ReviewerPass123}
+    depends_on:
+      - backend
+
+volumes:
+  backend_data:
